@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Generator — Professional Resume Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root {
+    --gold: #C9A84C;
+    --dark: #0f0f0f;
+    --charcoal: #1a1a1a;
+    --card: #222222;
+    --border: #333;
+    --text: #e8e8e8;
+    --muted: #888;
+    --accent: #C9A84C;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  .logo span { color: var(--text); }
+
+  .header-btns { display: flex; gap: 12px; }
+
+  .btn {
+    padding: 10px 22px;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    border: none;
+    letter-spacing: .5px;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+  }
+  .btn-outline:hover { background: var(--gold); color: #000; }
+
+  .btn-gold {
+    background: var(--gold);
+    color: #000;
+  }
+  .btn-gold:hover { background: #e0b84e; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(201,168,76,.3); }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 50px 24px 80px;
+  }
+
+  .page-title {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .page-title h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .page-title p {
+    color: var(--muted);
+    font-size: .95rem;
+  }
+
+  /* ── SECTION CARD ── */
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 30px;
+    margin-bottom: 28px;
+    transition: border-color .2s;
+  }
+  .section-card:hover { border-color: #444; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--gold);
+  }
+
+  .section-title i { font-size: .95rem; }
+
+  /* ── FORM ELEMENTS ── */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .8px;
+  }
+
+  input, textarea, select {
+    background: #2a2a2a;
+    border: 1px solid #3a3a3a;
+    border-radius: 7px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .9rem;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+    width: 100%;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,.12);
+  }
+
+  input::placeholder, textarea::placeholder { color: #555; }
+
+  textarea { resize: vertical; min-height: 90px; }
+
+  /* ── ICON INPUT ── */
+  .input-icon {
+    position: relative;
+  }
+  .input-icon i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    font-size: .85rem;
+    pointer-events: none;
+  }
+  .input-icon input { padding-left: 36px; }
+
+  /* ── ENTRY BLOCK ── */
+  .entry-block {
+    background: #2a2a2a;
+    border: 1px solid #363636;
+    border-radius: 9px;
+    padding: 20px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+
+  .entry-block .remove-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: transparent;
+    border: 1px solid #555;
+    color: #888;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: .75rem;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .entry-block .remove-btn:hover { border-color: #e55; color: #e55; }
+
+  .add-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: transparent;
+    border: 1px dashed #444;
+    color: var(--gold);
+    border-radius: 7px;
+    padding: 10px 18px;
+    font-size: .85rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    width: 100%;
+    transition: all .2s;
+    margin-top: 6px;
+    justify-content: center;
+  }
+  .add-btn:hover { border-color: var(--gold); background: rgba(201,168,76,.06); }
+
+  /* skill tag list */
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .skill-tag {
+    background: #2d2d2d;
+    border: 1px solid #3d3d3d;
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: .82rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+  }
+  .skill-tag .del { cursor: pointer; color: #888; font-size: .75rem; }
+  .skill-tag .del:hover { color: #e55; }
+
+  .skill-input-row { display: flex; gap: 10px; }
+  .skill-input-row input { flex: 1; }
+  .skill-input-row button {
+    background: var(--gold);
+    border: none;
+    color: #000;
+    border-radius: 7px;
+    padding: 0 18px;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .2s;
+  }
+  .skill-input-row button:hover { background: #e0b84e; }
+
+  /* ── GENERATE BUTTON ── */
+  .generate-section {
+    text-align: center;
+    padding: 30px 0;
+  }
+
+  .btn-generate {
+    background: linear-gradient(135deg, #C9A84C, #e0c05a);
+    border: none;
+    color: #000;
+    padding: 16px 50px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: .5px;
+    transition: all .3s;
+    box-shadow: 0 4px 25px rgba(201,168,76,.25);
+  }
+  .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 8px 35px rgba(201,168,76,.4); }
+
+  /* ── PHOTO UPLOAD ── */
+  .photo-upload {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 2px dashed var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .photo-upload img { width: 100%; height: 100%; object-fit: cover; position: absolute; }
+  .photo-upload i { color: var(--gold); font-size: 1.4rem; }
+  .photo-upload span { font-size: .65rem; color: var(--muted); margin-top: 4px; }
+  .photo-upload input { display: none; }
+
+  .basic-info-row {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .basic-info-fields { flex: 1; }
+
+  /* ── PDF TEMPLATE ── */
+  #pdf-template {
+    display: none;
+    font-family: 'DM Sans', sans-serif;
+    color: #111;
+    background: #fff;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  /* PDF internal styles */
+  #pdf-template .pdf-header {
+    background: #1a1a2e;
+    color: #fff;
+    padding: 36px 40px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  #pdf-template .pdf-photo {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #C9A84C;
+    flex-shrink: 0;
+  }
+
+  #pdf-template .pdf-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+  }
+
+  #pdf-template .pdf-contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+  }
+
+  #pdf-template .pdf-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .78rem;
+    color: #ccc;
+  }
+
+  #pdf-template .pdf-contact-item i { color: #C9A84C; font-size: .75rem; }
+
+  #pdf-template .pdf-body {
+    padding: 30px 40px;
+  }
+
+  #pdf-template .pdf-section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: #1a1a2e;
+    border-bottom: 2px solid #C9A84C;
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+    margin-top: 22px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  #pdf-template .pdf-objective {
+    font-size: .85rem;
+    line-height: 1.7;
+    color: #333;
+  }
+
+  #pdf-template .pdf-entry {
+    margin-bottom: 14px;
+  }
+
+  #pdf-template .pdf-entry-title {
+    font-weight: 700;
+    font-size: .9rem;
+    color: #111;
+  }
+
+  #pdf-template .pdf-entry-sub {
+    font-size: .82rem;
+    color: #555;
+    margin-bottom: 3px;
+  }
+
+  #pdf-template .pdf-entry-desc {
+    font-size: .82rem;
+    color: #333;
+    line-height: 1.6;
+  }
+
+  #pdf-template .pdf-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 30px;
+  }
+
+  #pdf-template .pdf-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  #pdf-template .pdf-tag {
+    background: #f0f0f0;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: .78rem;
+    color: #333;
+  }
+
+  #pdf-template .pdf-personal-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 20px;
+    font-size: .83rem;
+  }
+
+  #pdf-template .pdf-personal-row span { color: #555; font-weight: 600; }
+
+  @media (max-width: 700px) {
+    .form-row { grid-template-columns: 1fr; }
+    .form-row.triple { grid-template-columns: 1fr; }
+    .basic-info-row { flex-direction: column; }
+    header { padding: 16px 20px; }
+    .container { padding: 30px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CV<span>Craft</span></div>
+  <div class="header-btns">
+    <button class="btn btn-outline" onclick="clearForm()"><i class="fas fa-redo"></i> Reset</button>
+    <button class="btn btn-gold" onclick="generatePDF()"><i class="fas fa-file-pdf"></i> Generate PDF</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="page-title">
+    <h1>Build Your Resume</h1>
+    <p>Fill in the sections below. Empty sections will be excluded from your PDF.</p>
+  </div>
+
+  <!-- ── BASIC INFO ── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title"><i class="fas fa-user"></i> Basic Information</div>
+    </div>
+    <div class="basic-info-row">
+      <div class="photo-upload" id="photoBox" onclick="document.getElementById('photoInput').click()">
+        <i class="fas fa-camera"></i>
+        <span>Photo</span>
+        <input type="file" id="photoInput" accept="image/*" onchange="loadPhoto(event)">
+      </div>
+      <div class="basic-info-fields">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <div class="input-icon">
+              <i class="fas fa-user"></i>
+              <input type="text" id="name" placeholder="John Anderson">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Job Title / Designation</label>
+            <div class="input-icon">
+              <i class="fas fa-briefcase"></i>
+              <input type="text" id="designation" placeholder="Senior Software Engineer">
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email</label>
+            <div class="input-icon">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="email" placeholder="john@example.com">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <div class="input-icon">
+              <i class="fas fa-phone"></i>
+              <input type="text" id="phone" placeholder="+1 555 000 0000">
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Address</label>
+            <div class="input-icon">
+              <i class="fas fa-map-marker-alt"></i>
+              <input type="text" id="address" placeholder="123 Main St, New York, NY 10001">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>City / Country</label>
+            <div class="input-icon">
+              <i class="fas fa-globe"></i>
+              <input type="text" id="city" placeholder="New York, USA">
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>LinkedIn</label>
+            <div class="input-icon">
+              <i class="fab fa-linkedin"></i>
+              <input type="text" id="linkedin" placeholder="linkedin.com/in/johnanderson">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Website / Portfolio</label>
+            <div class="input-icon">
+              <i class="fas fa-link"></i>
+              <input type="text" id="website" placeholder="johnanderson.com">
+            </div>
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-group">
+            <label>GitHub</label>
+            <div class="input-icon">
+              <i class="fab fa-github"></i>
+              <input type="text" id="github" placeholder="github.com/johnanderson">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CAREER OBJECTIVE ── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title"><i class="fas fa-bullseye"></i> Career Objective</div>
+    </div>
+    <div class="form-group">
+      <label>Summary / Objective Statement</label>
+      <textarea id="objective" placeholder="Write a compelling 2–3 sentence summary highlighting your professional goals, key skills, and what value you bring to employers..." rows="4"></textarea>
+    </div>
+  </div>
+
+  <!-- ── EDUCATION ── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title"><i class="fas fa-graduation-cap"></i> Education</div>
+    </div>
+    <div id="education-entries"></div>
+    <button class="add-btn" onclick="addEntry('education')"><i class="fas fa-plus"></i> Add Education</button>
+  </div>
+
+  <!-- ── PROFESSIONAL TRAINING ── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title"><i class="fas fa-chalkboard-teacher"></i> Professional Training & Certifications</div>
+    </div>
+    <div id="training-entries"></div>
+    <button class="add-btn" onclick="addEntry('training')"><i class="fas fa-plus"></i> Add Training / Certification</button>
+  </div>
+
+  <!-- ── CORE SKILLS ── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title"><i class="fas fa-star"></i> Core Skills</div>
+    </div>
+    <div class="skill-tags" id="core-skill-tags"></div>
+    <div class="skill-input-row">
+      <input type="text" id="core-skill-input" placeholder="e.g. Project Management, Team Leadership..." onkeydown="if(event.key==='Enter'){addSkill('core')}">
+      <button onclick="addSkill('core')">+ Add</button>
+    </div>
+  </div>
+
+  <!-- ── SOFTWARE SKILLS ── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title"><i class="fas fa-laptop-code"></i> Software Skills</div>
+    </div>
+    <div class="skill-tags" id="software-skill-tags"></div>
+    <div class="skill-input-row">
+      <input type="text" id="software-skill-input" placeholder="e.g. MS Excel, AutoCAD, Adobe Photoshop..." onkeydown="if(event.key==='Enter'){addSkill('software')}">
+      <button onclick="addSkill('software')">+ Add</button>
+    </div>
+  </div>
+
+  <!-- ── PROJECTS ── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title"><i class="fas fa-project-diagram"></i> Projects</div>
+    </div>
+    <div id="project-entries"></div>
+    <button class="add-btn" onclick="addEntry('project')"><i class="fas fa-plus"></i> Add Project</button>
+  </div>
+
+  <!-- ── WORK EXPERIENCE ── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title"><i class="fas fa-building"></i> Work Experience</div>
+    </div>
+    <div id="experience-entries"></div>
+    <button class="add-btn" onclick="addEntry('experience')"><i class="fas fa-plus"></i> Add Work Experience</button>
+  </div>
+
+  <!-- ── ACHIEVEMENTS ── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title"><i class="fas fa-trophy"></i> Achievements & Awards</div>
+    </div>
+    <div id="achievement-entries"></div>
+    <button class="add-btn" onclick="addEntry('achievement')"><i class="fas fa-plus"></i> Add Achievement</button>
+  </div>
+
+  <!-- ── PERSONAL DETAILS ── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title"><i class="fas fa-id-card"></i> Personal Details</div>
+    </div>
+    <div class="form-row triple">
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="text" id="dob" placeholder="15 Jan 1995">
+      </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <select id="gender">
+          <option value="">Select</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Non-Binary</option>
+          <option>Prefer not to say</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Marital Status</label>
+        <select id="marital">
+          <option value="">Select</option>
+          <option>Single</option>
+          <option>Married</option>
+          <option>Divorced</option>
+          <option>Widowed</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row triple">
+      <div class="form-group">
+        <label>Nationality</label>
+        <input type="text" id="nationality" placeholder="American">
+      </div>
+      <div class="form-group">
+        <label>Religion</label>
+        <input type="text" id="religion" placeholder="(optional)">
+      </div>
+      <div class="form-group">
+        <label>Driving License</label>
+        <select id="driving">
+          <option value="">Select</option>
+          <option>Yes</option>
+          <option>No</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Hobbies / Interests</label>
+        <input type="text" id="hobbies" placeholder="Reading, Photography, Hiking...">
+      </div>
+      <div class="form-group">
+        <label>Father's Name</label>
+        <input type="text" id="fathername" placeholder="Robert Anderson">
+      </div>
+    </div>
+  </div>
+
+  <!-- ── LANGUAGES ── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title"><i class="fas fa-language"></i> Languages</div>
+    </div>
+    <div id="language-entries"></div>
+    <button class="add-btn" onclick="addEntry('language')"><i class="fas fa-plus"></i> Add Language</button>
+  </div>
+
+  <!-- ── REFERENCES ── -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title"><i class="fas fa-user-check"></i> References</div>
+    </div>
+    <div id="reference-entries"></div>
+    <button class="add-btn" onclick="addEntry('reference')"><i class="fas fa-plus"></i> Add Reference</button>
+  </div>
+
+  <div class="generate-section">
+    <button class="btn-generate" onclick="generatePDF()">
+      <i class="fas fa-file-download"></i> &nbsp; Generate & Download PDF
+    </button>
+  </div>
+</div>
+
+<!-- ── HIDDEN PDF TEMPLATE ── -->
+<div id="pdf-template"></div>
+
+<script>
+// ── PHOTO ──
+let photoDataURL = null;
+function loadPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    photoDataURL = ev.target.result;
+    const box = document.getElementById('photoBox');
+    let img = box.querySelector('img');
+    if (!img) { img = document.createElement('img'); box.appendChild(img); }
+    img.src = photoDataURL;
+    box.querySelector('i').style.display = 'none';
+    box.querySelector('span').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── ENTRY TEMPLATES ──
+const entryTemplates = {
+  education: (id) => `
+    <div class="form-row">
+      <div class="form-group">
+        <label>Degree / Certificate</label>
+        <input type="text" id="edu-degree-${id}" placeholder="Bachelor of Science in Computer Science">
+      </div>
+      <div class="form-group">
+        <label>Institution Name</label>
+        <input type="text" id="edu-institution-${id}" placeholder="MIT University">
+      </div>
+    </div>
+    <div class="form-row triple">
+      <div class="form-group">
+        <label>Year of Passing</label>
+        <input type="text" id="edu-year-${id}" placeholder="2022">
+      </div>
+      <div class="form-group">
+        <label>Grade / GPA / Percentage</label>
+        <input type="text" id="edu-grade-${id}" placeholder="3.8 GPA / 85%">
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input type="text" id="edu-location-${id}" placeholder="Cambridge, MA">
+      </div>
+    </div>`,
+
+  training: (id) => `
+    <div class="form-row">
+      <div class="form-group">
+        <label>Training / Certification Name</label>
+        <input type="text" id="trn-name-${id}" placeholder="AWS Solutions Architect">
+      </div>
+      <div class="form-group">
+        <label>Issuing Organization</label>
+        <input type="text" id="trn-org-${id}" placeholder="Amazon Web Services">
+      </div>
+    </div>
+    <div class="form-row triple">
+      <div class="form-group">
+        <label>Date Issued</label>
+        <input type="text" id="trn-date-${id}" placeholder="March 2023">
+      </div>
+      <div class="form-group">
+        <label>Validity</label>
+        <input type="text" id="trn-validity-${id}" placeholder="March 2026 / Lifetime">
+      </div>
+      <div class="form-group">
+        <label>Certificate ID</label>
+        <input type="text" id="trn-id-${id}" placeholder="AWS-12345">
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="trn-desc-${id}" placeholder="Brief description of what was covered..."></textarea>
+      </div>
+    </div>`,
+
+  project: (id) => `
+    <div class="form-row">
+      <div class="form-group">
+        <label>Project Title</label>
+        <input type="text" id="prj-title-${id}" placeholder="E-Commerce Platform">
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <input type="text" id="prj-role-${id}" placeholder="Lead Developer">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Technologies Used</label>
+        <input type="text" id="prj-tech-${id}" placeholder="React, Node.js, MongoDB">
+      </div>
+      <div class="form-group">
+        <label>Duration / Year</label>
+        <input type="text" id="prj-year-${id}" placeholder="Jan 2022 – Jun 2022">
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Project Link (optional)</label>
+        <input type="text" id="prj-link-${id}" placeholder="https://github.com/...">
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="prj-desc-${id}" placeholder="Describe the project, your responsibilities, and key outcomes..."></textarea>
+      </div>
+    </div>`,
+
+  experience: (id) => `
+    <div class="form-row">
+      <div class="form-group">
+        <label>Job Title</label>
+        <input type="text" id="exp-title-${id}" placeholder="Senior Software Engineer">
+      </div>
+      <div class="form-group">
+        <label>Company Name</label>
+        <input type="text" id="exp-company-${id}" placeholder="Google Inc.">
+      </div>
+    </div>
+    <div class="form-row triple">
+      <div class="form-group">
+        <label>Start Date</label>
+        <input type="text" id="exp-start-${id}" placeholder="Jan 2020">
+      </div>
+      <div class="form-group">
+        <label>End Date</label>
+        <input type="text" id="exp-end-${id}" placeholder="Present">
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input type="text" id="exp-location-${id}" placeholder="Mountain View, CA">
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Key Responsibilities & Achievements</label>
+        <textarea id="exp-desc-${id}" placeholder="• Led a team of 5 developers...\n• Reduced load time by 40%...\n• Managed client communications..."></textarea>
+      </div>
+    </div>`,
+
+  achievement: (id) => `
+    <div class="form-row">
+      <div class="form-group">
+        <label>Achievement / Award Title</label>
+        <input type="text" id="ach-title-${id}" placeholder="Employee of the Year">
+      </div>
+      <div class="form-group">
+        <label>Issued By / Organization</label>
+        <input type="text" id="ach-org-${id}" placeholder="TechCorp Inc.">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Year</label>
+        <input type="text" id="ach-year-${id}" placeholder="2023">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" id="ach-desc-${id}" placeholder="Brief description of the achievement...">
+      </div>
+    </div>`,
+
+  language: (id) => `
+    <div class="form-row triple">
+      <div class="form-group">
+        <label>Language</label>
+        <input type="text" id="lang-name-${id}" placeholder="English">
+      </div>
+      <div class="form-group">
+        <label>Proficiency</label>
+        <select id="lang-level-${id}">
+          <option value="">Select Level</option>
+          <option>Native / Mother Tongue</option>
+          <option>Fluent</option>
+          <option>Advanced</option>
+          <option>Intermediate</option>
+          <option>Basic</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Read / Write / Speak</label>
+        <input type="text" id="lang-mode-${id}" placeholder="Read, Write, Speak">
+      </div>
+    </div>`,
+
+  reference: (id) => `
+    <div class="form-row">
+      <div class="form-group">
+        <label>Reference Name</label>
+        <input type="text" id="ref-name-${id}" placeholder="Dr. Sarah Johnson">
+      </div>
+      <div class="form-group">
+        <label>Designation</label>
+        <input type="text" id="ref-designation-${id}" placeholder="Head of Department">
+      </div>
+    </div>
+    <div class="form-row triple">
+      <div class="form-group">
+        <label>Organization</label>
+        <input type="text" id="ref-org-${id}" placeholder="MIT University">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="text" id="ref-email-${id}" placeholder="sarah@mit.edu">
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="text" id="ref-phone-${id}" placeholder="+1 555 000 0000">
+      </div>
+    </div>`
+};
+
+const entryCounters = {};
+
+function addEntry(type) {
+  if (!entryCounters[type]) entryCounters[type] = 0;
+  const id = entryCounters[type]++;
+  const container = document.getElementById(${type}-entries);
+  const block = document.createElement('div');
+  block.className = 'entry-block';
+  block.id = ${type}-block-${id};
+  block.innerHTML = `
+    <button class="remove-btn" onclick="removeEntry('${type}',${id})"><i class="fas fa-times"></i> Remove</button>
+    ${entryTemplates[type](id)}`;
+  container.appendChild(block);
+}
+
+function removeEntry(type, id) {
+  const el = document.getElementById(${type}-block-${id});
+  if (el) el.remove();
+}
+
+// ── SKILLS ──
+const skills = { core: [], software: [] };
+
+function addSkill(type) {
+  const input = document.getElementById(${type}-skill-input);
+  const val = input.value.trim();
+  if (!val) return;
+  skills[type].push(val);
+  renderSkills(type);
+  input.value = '';
+  input.focus();
+}
+
+function removeSkill(type, idx) {
+  skills[type].splice(idx, 1);
+  renderSkills(type);
+}
+
+function renderSkills(type) {
+  const container = document.getElementById(${type}-skill-tags);
+  container.innerHTML = skills[type].map((s, i) =>
+    <div class="skill-tag">${s}<span class="del" onclick="removeSkill('${type}',${i})">✕</span></div>
+  ).join('');
+}
+
+// ── CLEAR ──
+function clearForm() {
+  if (!confirm('Reset all fields?')) return;
+  document.querySelectorAll('input, textarea, select').forEach(el => {
+    if (el.type === 'file') return;
+    el.value = '';
+  });
+  ['education','training','project','experience','achievement','language','reference'].forEach(t => {
+    document.getElementById(${t}-entries).innerHTML = '';
+  });
+  skills.core = []; skills.software = [];
+  renderSkills('core'); renderSkills('software');
+  photoDataURL = null;
+  const box = document.getElementById('photoBox');
+  const img = box.querySelector('img');
+  if (img) img.remove();
+  box.querySelector('i').style.display = '';
+  box.querySelector('span').style.display = '';
+}
+
+// ── HELPERS ──
+const v = id => (document.getElementById(id) || {}).value || '';
+
+function hasAnyEntry(type, fields) {
+  const entries = document.querySelectorAll(#${type}-entries .entry-block);
+  for (const entry of entries) {
+    for (const f of fields) {
+      const el = entry.querySelector([id^="${f}-"]);
+      if (el && el.value.trim()) return true;
+    }
+  }
+  return false;
+}
+
+function getEntries(type, fields) {
+  const entries = document.querySelectorAll(#${type}-entries .entry-block);
+  const result = [];
+  for (const entry of entries) {
+    const obj = {};
+    let hasData = false;
+    for (const f of fields) {
+      const el = entry.querySelector([id^="${f}-"]);
+      obj[f] = el ? el.value.trim() : '';
+      if (obj[f]) hasData = true;
+    }
+    if (hasData) result.push(obj);
+  }
+  return result;
+}
+
+// ── GENERATE PDF ──
+function generatePDF() {
+  const name = v('name');
+  if (!name) { alert('Please enter your Full Name.'); return; }
+
+  const html = buildPDFHTML();
+  const template = document.getElementById('pdf-template');
+  template.innerHTML = html;
+  template.style.display = 'block';
+
+  const opt = {
+    margin: 0,
+    filename: ${name.replace(/\s+/g,'_')}_CV.pdf,
+    image: { type: 'jpeg', quality: 0.97 },
+    html2canvas: { scale: 2, useCORS: true },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+
+  html2pdf().set(opt).from(template).save().then(() => {
+    template.style.display = 'none';
+  });
+}
+
+function buildPDFHTML() {
+  const name        = v('name');
+  const designation = v('designation');
+  const email       = v('email');
+  const phone       = v('phone');
+  const address     = v('address');
+  const city        = v('city');
+  const linkedin    = v('linkedin');
+  const website     = v('website');
+  const github      = v('github');
+  const objective   = v('objective');
+
+  // contact items
+  let contacts = '';
+  if (phone)    contacts += <div class="pdf-contact-item"><i class="fas fa-phone"></i>${phone}</div>;
+  if (email)    contacts += <div class="pdf-contact-item"><i class="fas fa-envelope"></i>${email}</div>;
+  if (address || city) contacts += <div class="pdf-contact-item"><i class="fas fa-map-marker-alt"></i>${[address,city].filter(Boolean).join(', ')}</div>;
+  if (linkedin) contacts += <div class="pdf-contact-item"><i class="fab fa-linkedin"></i>${linkedin}</div>;
+  if (website)  contacts += <div class="pdf-contact-item"><i class="fas fa-link"></i>${website}</div>;
+  if (github)   contacts += <div class="pdf-contact-item"><i class="fab fa-github"></i>${github}</div>;
+
+  const photoHTML = photoDataURL
+    ? <img class="pdf-photo" src="${photoDataURL}">
+    : '';
+
+  let body = '';
+
+  // Objective
+  if (objective) {
+    body += `<div class="pdf-section-title">Career Objective</div>
+    <p class="pdf-objective">${objective}</p>`;
+  }
+
+  // Education
+  const edus = getEntries('education', ['edu-degree','edu-institution','edu-year','edu-grade','edu-location']);
+  if (edus.length) {
+    body += <div class="pdf-section-title">Education</div>;
+    edus.forEach(e => {
+      body += `<div class="pdf-entry">
+        <div class="pdf-entry-title">${e['edu-degree']}</div>
+        <div class="pdf-entry-sub">${[e['edu-institution'], e['edu-location']].filter(Boolean).join(' · ')} ${e['edu-year'] ? <strong>${e['edu-year']}</strong> : ''}</div>
+        ${e['edu-grade'] ? <div class="pdf-entry-desc">Grade: ${e['edu-grade']}</div> : ''}
+      </div>`;
+    });
+  }
+
+  // Experience
+  const exps = getEntries('experience', ['exp-title','exp-company','exp-start','exp-end','exp-location','exp-desc']);
+  if (exps.length) {
+    body += <div class="pdf-section-title">Work Experience</div>;
+    exps.forEach(e => {
+      const dates = [e['exp-start'], e['exp-end']].filter(Boolean).join(' – ');
+      body += `<div class="pdf-entry">
+        <div class="pdf-entry-title">${e['exp-title']}</div>
+        <div class="pdf-entry-sub">${[e['exp-company'], e['exp-location']].filter(Boolean).join(' · ')} ${dates ? | ${dates} : ''}</div>
+        ${e['exp-desc'] ? <div class="pdf-entry-desc" style="white-space:pre-line">${e['exp-desc']}</div> : ''}
+      </div>`;
+    });
+  }
+
+  // Training
+  const trns = getEntries('training', ['trn-name','trn-org','trn-date','trn-validity','trn-id','trn-desc']);
+  if (trns.length) {
+    body += <div class="pdf-section-title">Professional Training & Certifications</div>;
+    trns.forEach(e => {
+      body += `<div class="pdf-entry">
+        <div class="pdf-entry-title">${e['trn-name']}</div>
+        <div class="pdf-entry-sub">${[e['trn-org'], e['trn-date']].filter(Boolean).join(' · ')} ${e['trn-validity'] ? | Valid till: ${e['trn-validity']} : ''} ${e['trn-id'] ? | ID: ${e['trn-id']} : ''}</div>
+        ${e['trn-desc'] ? <div class="pdf-entry-desc">${e['trn-desc']}</div> : ''}
+      </div>`;
+    });
+  }
+
+  // Core Skills
+  if (skills.core.length) {
+    body += `<div class="pdf-section-title">Core Skills</div>
+    <div class="pdf-tags">${skills.core.map(s=><span class="pdf-tag">${s}</span>).join('')}</div>`;
+  }
+
+  // Software Skills
+  if (skills.software.length) {
+    body += `<div class="pdf-section-title">Software Skills</div>
+    <div class="pdf-tags">${skills.software.map(s=><span class="pdf-tag">${s}</span>).join('')}</div>`;
+  }
+
+  // Projects
+  const prjs = getEntries('project', ['prj-title','prj-role','prj-tech','prj-year','prj-link','prj-desc']);
+  if (prjs.length) {
+    body += <div class="pdf-section-title">Projects</div>;
+    prjs.forEach(e => {
+      body += `<div class="pdf-entry">
+        <div class="pdf-entry-title">${e['prj-title']} ${e['prj-role'] ? <span style="font-weight:400;color:#555">— ${e['prj-role']}</span> : ''}</div>
+        <div class="pdf-entry-sub">${[e['prj-tech'], e['prj-year']].filter(Boolean).join(' · ')} ${e['prj-link'] ? | <a href="${e['prj-link']}" style="color:#1a1a2e">${e['prj-link']}</a> : ''}</div>
+        ${e['prj-desc'] ? <div class="pdf-entry-desc">${e['prj-desc']}</div> : ''}
+      </div>`;
+    });
+  }
+
+  // Achievements
+  const achs = getEntries('achievement', ['ach-title','ach-org','ach-year','ach-desc']);
+  if (achs.length) {
+    body += <div class="pdf-section-title">Achievements & Awards</div>;
+    achs.forEach(e => {
+      body += `<div class="pdf-entry">
+        <div class="pdf-entry-title">${e['ach-title']} ${e['ach-year'] ? <span style="font-weight:400;color:#555">(${e['ach-year']})</span> : ''}</div>
+        ${e['ach-org'] ? <div class="pdf-entry-sub">${e['ach-org']}</div> : ''}
+        ${e['ach-desc'] ? <div class="pdf-entry-desc">${e['ach-desc']}</div> : ''}
+      </div>`;
+    });
+  }
+
+  // Languages
+  const langs = getEntries('language', ['lang-name','lang-level','lang-mode']);
+  if (langs.length) {
+    body += <div class="pdf-section-title">Languages</div><div class="pdf-two-col">;
+    langs.forEach(e => {
+      body += `<div class="pdf-entry" style="margin-bottom:8px">
+        <div class="pdf-entry-title">${e['lang-name']}</div>
+        <div class="pdf-entry-sub">${[e['lang-level'],e['lang-mode']].filter(Boolean).join(' · ')}</div>
+      </div>`;
+    });
+    body += '</div>';
+  }
+
+  // Personal Details
+  const personal = {
+    'Date of Birth': v('dob'),
+    'Gender': v('gender'),
+    'Marital Status': v('marital'),
+    'Nationality': v('nationality'),
+    'Religion': v('religion'),
+    'Driving License': v('driving'),
+    'Father\'s Name': v('fathername'),
+    'Hobbies / Interests': v('hobbies'),
+  };
+  const personalRows = Object.entries(personal).filter(([,val]) => val);
+  if (personalRows.length) {
+    body += `<div class="pdf-section-title">Personal Details</div>
+    <div class="pdf-personal-row">`;
+    personalRows.forEach(([key, val]) => {
+      body += <div><span>${key}:</span> ${val}</div>;
+    });
+    body += '</div>';
+  }
+
+  // References
+  const refs = getEntries('reference', ['ref-name','ref-designation','ref-org','ref-email','ref-phone']);
+  if (refs.length) {
+    body += <div class="pdf-section-title">References</div><div class="pdf-two-col">;
+    refs.forEach(e => {
+      body += `<div class="pdf-entry">
+        <div class="pdf-entry-title">${e['ref-name']}</div>
+        <div class="pdf-entry-sub">${[e['ref-designation'],e['ref-org']].filter(Boolean).join(', ')}</div>
+        ${e['ref-email'] ? <div class="pdf-entry-desc"><i>✉</i> ${e['ref-email']}</div> : ''}
+        ${e['ref-phone'] ? <div class="pdf-entry-desc"><i>✆</i> ${e['ref-phone']}</div> : ''}
+      </div>`;
+    });
+    body += '</div>';
+  }
+
+  return `
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+      * { margin:0; padding:0; box-sizing:border-box; }
+      body { font-family:'DM Sans',sans-serif; color:#111; background:#fff; }
+      .pdf-header { background:#1a1a2e; color:#fff; padding:32px 40px; display:flex; align-items:center; gap:22px; }
+      .pdf-photo { width:85px; height:85px; border-radius:50%; object-fit:cover; border:3px solid #C9A84C; flex-shrink:0; }
+      .pdf-name { font-family:'Playfair Display',serif; font-size:1.9rem; font-weight:700; color:#fff; line-height:1.2; }
+      .pdf-desig { color:#C9A84C; font-size:.9rem; margin-top:4px; font-weight:500; }
+      .pdf-contact-row { display:flex; flex-wrap:wrap; gap:12px; margin-top:10px; }
+      .pdf-contact-item { display:flex; align-items:center; gap:6px; font-size:.75rem; color:#ccc; }
+      .pdf-contact-item i { color:#C9A84C; font-size:.72rem; }
+      .pdf-body { padding:26px 40px 40px; }
+      .pdf-section-title { font-family:'Playfair Display',serif; font-size:.95rem; color:#1a1a2e; border-bottom:2px solid #C9A84C; padding-bottom:4px; margin-bottom:12px; margin-top:20px; text-transform:uppercase; letter-spacing:1px; }
+      .pdf-objective { font-size:.84rem; line-height:1.75; color:#333; }
+      .pdf-entry { margin-bottom:12px; }
+      .pdf-entry-title { font-weight:700; font-size:.88rem; color:#111; }
+      .pdf-entry-sub { font-size:.8rem; color:#555; margin-bottom:3px; }
+      .pdf-entry-desc { font-size:.8rem; color:#333; line-height:1.6; }
+      .pdf-two-col { display:grid; grid-template-columns:1fr 1fr; gap:0 30px; }
+      .pdf-tags { display:flex; flex-wrap:wrap; gap:7px; }
+      .pdf-tag { background:#f0f0f0; border:1px solid #ddd; border-radius:20px; padding:3px 12px; font-size:.77rem; color:#333; }
+      .pdf-personal-row { display:grid; grid-template-columns:1fr 1fr; gap:6px 20px; font-size:.82rem; }
+      .pdf-personal-row span { color:#555; font-weight:600; }
+    </style>
+    <div class="pdf-header">
+      ${photoHTML}
+      <div>
+        <div class="pdf-name">${name}</div>
+        ${designation ? <div class="pdf-desig">${designation}</div> : ''}
+        <div class="pdf-contact-row">${contacts}</div>
+      </div>
+    </div>
+    <div class="pdf-body">${body}</div>`;
+}
+
+// Pre-add one entry of each type
+['education','training','project','experience','achievement','language','reference'].forEach(t => addEntry(t));
+</script>
+</body>
+</html>
